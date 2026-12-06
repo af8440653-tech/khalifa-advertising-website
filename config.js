@@ -1,0 +1,1 @@
+window.KHALIFA_CONFIG={supabaseUrl:"https://wymijhsvcaaznpeqenee.supabase.co",supabaseKey:"sb_publishable_Tw5UvSkoLQJzsRALfL6sYg_6ZPh6479",storageBucket:"khalifa-product-images"};
