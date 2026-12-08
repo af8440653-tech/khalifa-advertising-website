@@ -1,10 +1,10 @@
 (function(){
-var c=window.KHALIFA_CONFIG,db=window.supabase&&c?window.supabase.createClient(c.supabaseUrl,c.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}}):null,$=function(id){return document.getElementById(id)},rows=[],adminEmail='af8440653@gmail.com',checking=false;
+var c=window.KHALIFA_CONFIG,db=window.supabase&&c?window.supabase.createClient(c.supabaseUrl,c.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}}):null,$=function(id){return document.getElementById(id)},rows=[],adminEmail='af8440653@gmail.com',checking=false,setupRequired=false;
 function msg(id,s,bad){var e=$(id);if(e){e.textContent=s;e.style.color=bad?'#b00020':'#087443'}}
 function showLoginMode(mode){
 $('password-setup').hidden=mode!=='setup';
 $('password-login-wrap').hidden=mode!=='password';
-$('login').hidden=mode==='setup';
+$('login').hidden=!(mode==='password'&&setupRequired);
 }
 async function openAdmin(user){
 if(!user||(user.email||'').toLowerCase()!==adminEmail){await db.auth.signOut();msg('login-msg','هذا البريد غير مصرح له بإدارة الموقع.',true);return}
@@ -22,7 +22,7 @@ try{
 var hash=new URLSearchParams(location.hash.replace(/^#/,'')),authError=hash.get('error_description')||hash.get('error');
 if(authError){msg('login-msg','تعذر تأكيد الدخول: '+authError.replace(/\\+/g,' '),true);history.replaceState(null,'',location.pathname+location.search);checking=false;return}
 var sessionResult=await db.auth.getSession(),session=sessionResult.data&&sessionResult.data.session;
-if(!session){$('admin-login').hidden=false;$('admin-panel').hidden=true;showLoginMode('password');checking=false;return}
+if(!session){$('admin-login').hidden=false;$('admin-panel').hidden=true;var setup=await db.rpc('admin_password_setup_required');setupRequired=!setup.error&&setup.data===true;showLoginMode('password');checking=false;return}
 var userResult=await db.auth.getUser(),user=userResult.data&&userResult.data.user;
 await openAdmin(user);
 }catch(e){msg('login-msg','حدث خطأ أثناء إكمال تسجيل الدخول: '+(e.message||e),true)}
