@@ -4,7 +4,7 @@ function msg(id,s,bad){var e=$(id);if(e){e.textContent=s;e.style.color=bad?'#b00
 function showLoginMode(mode){
 $('password-setup').hidden=mode!=='setup';
 $('password-login-wrap').hidden=mode!=='password';
-$('login').hidden=mode!=='link';
+$('login').hidden=mode==='setup';
 }
 async function openAdmin(user){
 if(!user||(user.email||'').toLowerCase()!==adminEmail){await db.auth.signOut();msg('login-msg','هذا البريد غير مصرح له بإدارة الموقع.',true);return}
@@ -22,7 +22,7 @@ try{
 var hash=new URLSearchParams(location.hash.replace(/^#/,'')),authError=hash.get('error_description')||hash.get('error');
 if(authError){msg('login-msg','تعذر تأكيد الدخول: '+authError.replace(/\\+/g,' '),true);history.replaceState(null,'',location.pathname+location.search);checking=false;return}
 var sessionResult=await db.auth.getSession(),session=sessionResult.data&&sessionResult.data.session;
-if(!session){$('admin-login').hidden=false;$('admin-panel').hidden=true;showLoginMode('link');checking=false;return}
+if(!session){$('admin-login').hidden=false;$('admin-panel').hidden=true;showLoginMode('password');checking=false;return}
 var userResult=await db.auth.getUser(),user=userResult.data&&userResult.data.user;
 await openAdmin(user);
 }catch(e){msg('login-msg','حدث خطأ أثناء إكمال تسجيل الدخول: '+(e.message||e),true)}
@@ -60,7 +60,9 @@ var password=$('admin-password').value;
 if(!password){msg('login-msg','اكتب كلمة المرور أولًا.',true);return}
 var r=await db.auth.signInWithPassword({email:adminEmail,password:password});
 if(r.error){msg('login-msg','تعذر الدخول: '+r.error.message,true);return}
-await openAdmin(r.data.user);
+var marked=await db.auth.updateUser({data:{admin_password_set:true}});
+if(marked.error){msg('login-msg','تم التحقق من كلمة المرور لكن تعذر حفظ حالة الإعداد: '+marked.error.message,true);return}
+await openAdmin(marked.data.user);
 };
 $('save-admin-password').onclick=async function(){
 var p=$('new-admin-password').value,q=$('confirm-admin-password').value;
