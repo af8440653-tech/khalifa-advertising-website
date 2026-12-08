@@ -51,9 +51,9 @@ async function remove(i){var p=rows[i];if(!confirm('هل تريد حذف الم�
 $('login').onclick=async function(){
 if(!db){msg('login-msg','تعذر الاتصال بقاعدة البيانات.',true);return}
 var redirectUrl=new URL('admin.html',location.href).href;
-var r=await db.auth.signInWithOtp({email:adminEmail,options:{emailRedirectTo:redirectUrl,shouldCreateUser:false}});
-if(r.error)msg('login-msg','تعذر طلب رابط التأكيد: '+r.error.message,true);
-else msg('login-msg','تم قبول طلب إرسال الرابط من خدمة البريد. راجع الوارد والرسائل غير المرغوب فيها، واستخدم أحدث رسالة فقط.',false);
+var r=await db.auth.resetPasswordForEmail(adminEmail,{redirectTo:redirectUrl});
+if(r.error)msg('login-msg','تعذر إرسال رابط إعداد كلمة المرور لمرة واحدة: '+r.error.message,true);
+else msg('login-msg','تم إرسال رابط تأكيد لمرة واحدة إلى بريد المدير لإعداد كلمة المرور فقط. بعد حفظها، سيكون الدخول بالرقم السري دون استخدام البريد.',false);
 };
 $('password-login').onclick=async function(){
 var password=$('admin-password').value;
